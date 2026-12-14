@@ -66,9 +66,12 @@ export function walker(grid,plan,notice){
     if(rotate)face(dt*1.54*rotate,0)
     const mag=Math.hypot(front,right),fast=pressed('ShiftLeft','ShiftRight')
     const oldX=actor.x,oldY=actor.y
-    if(mag>.04){
+    if(mag>.0001){
        stop()
-       const k=Math.min(1,mag)/mag*dt*(fast?4.9:2.38)
+       // Retain low-speed precision near the centre. Keyboard speeds stay unchanged.
+       const analog=stick.x!==0||stick.y!==0
+       const rate=analog?5.6*(.56+.44*Math.min(1,mag)):fast?4.9:2.38
+       const k=Math.min(1,mag)/mag*dt*rate
        const ca=Math.cos(actor.yaw),sa=Math.sin(actor.yaw)
        grid.move(actor,(sa*front+ca*right)*k,(ca*front-sa*right)*k)
     }else if(path.length){

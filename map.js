@@ -1,3 +1,4 @@
+import {point} from './controls.js'
 // All map geometry shares the same metre coordinate system as the camera.
 export function atlas(data,mini,map){
  const S=3,pad=26,[l,b,r,t]=data.bounds,W=r-l+pad*2,H=t-b+pad*2
@@ -64,7 +65,7 @@ export function atlas(data,mini,map){
    arrow(ctx,64,64,p.yaw,1.1)
  }
  function draw(p,selected,route=[]){
-   const box=map.getBoundingClientRect(),w=box.width,h=box.height
+   const w=map.clientWidth,h=map.clientHeight
    if(!w||!h)return
    const density=Math.max(1.5,Math.min(2.5,devicePixelRatio))
    map.width=w*density;map.height=h*density
@@ -103,7 +104,7 @@ export function atlas(data,mini,map){
    arrow(ctx,...project(p.x,p.y),p.yaw,dense?.86:1.19)
  }
  function target(e){
-   let rect=map.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top
+   const [u,v]=point(map,e),x=u*map.clientWidth,y=v*map.clientHeight
    const {scale,dx,dy}=projection
    let X=(x-dx)/scale+l-pad,Y=t+pad-(y-dy)/scale
    let d=10/scale,spot

@@ -3,8 +3,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c1119">
 <title>定福庄 · 入夜 ｜ 中传校园自由行走</title>
-<link rel="stylesheet" href="./screen.css">
-<link rel="stylesheet" href="./share.css">
+<link id="layout" rel="stylesheet" href="./screen.css">
+<link id="sharing" rel="stylesheet" href="./share.css">
+<link id="across" rel="stylesheet" href="./across.css" media="not all">
+<link rel="stylesheet" href="./controls.css">
 <meta name="description" content="在雨后的中国传媒大学定福庄校园散步。用摇杆自由行走，沿地图寻路，或听一段 48 秒的校园导览。非官方三维外景重建。">
 <meta property="og:title" content="定福庄 · 入夜｜中传校园漫游">
 <meta property="og:type" content="website">
@@ -27,18 +29,19 @@
     <button id="audio" title="声音" aria-label="静音" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg></button>
     <button id="photo" title="保存无界面照片（P）" aria-label="拍照"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button>
     <button id="share" aria-label="分享校园漫游" title="分享校园漫游" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-3"/></svg></button>
+    <button id="rotate" type="button" aria-label="切换为横屏" aria-pressed="false">横屏</button>
     <button id="help" aria-label="操作说明" title="操作说明（?）" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .48-1 .85-1 2M12 17h.01"/></svg></button>
     <button id="expand" title="切换全屏（F）" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
    </div>
  </header>
  <div class="walkOnly" id="controls">
-  <div id="stick" class="walkOnly" role="group" aria-label="行走摇杆，按住向要走的方向拖动，松开停止">
-   <svg viewBox="0 0 100 100" aria-hidden="true"><path d="m44 15 6-5 6 5M85 44l5 6-5 6M56 85l-6 5-6-5M15 56l-5-6 5-6"/></svg>
+  <div id="stick" class="walkOnly" role="group" aria-label="行走摇杆，轻推慢走，推满快走，松开停止">
+   <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="meter" cx="50" cy="50" r="46" pathLength="100"/><path d="m44 15 6-5 6 5M85 44l5 6-5 6M56 85l-6 5-6-5M15 56l-5-6 5-6"/></svg>
    <div>行走</div>
   </div>
   <button id="radar" aria-label="打开校园地图"><canvas width="288" height="288" id="mini"></canvas><span>北</span></button>
   <div class="place"><small id="zone">自由行走</small><h2 id="spot">南广场</h2></div>
-  <div id="tips"><span class="desktop"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 行走　 拖动转向　 轻点地面前往</span><span class="touch">左手推杆行走，右手滑动转向</span></div>
+  <div id="tips"><span class="desktop"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 行走　 拖动转向　 轻点地面前往</span><span class="touch">轻推慢走，推满快走<br>右手滑动转向</span></div>
   <div id="routing" hidden><i></i><span id="remain"></span><button id="stop" title="停止行走（空格）">停止</button></div>
   <div class="modeKeys">
     <button id="atlas" title="校园地图（M）"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>校园地图</button>
@@ -76,7 +79,8 @@
     <small>中国传媒大学　 /　 CUC</small><h2>在校园里走一走</h2>
     <div class="manualText" tabindex="0" aria-label="游览说明正文">
      <dl>
-     <dt>行走</dt><dd>左手按住左下摇杆，往想走的方向推。右手同时滑动画面，就能边走边转向。松开摇杆停下。</dd>
+     <dt>行走</dt><dd>左手轻推摇杆慢走，推得越远走得越快，推到外圈最快。松手即停。右手滑动画面转向。</dd>
+     <dt>转屏</dt><dd>默认跟随系统。点顶部「横屏」或「竖屏」可手动切换。<button type="button" id="motion" aria-pressed="false">开启感应转屏</button><span id="motionStatus" role="status">请竖起手机再开启。感应仅用于本次游览，切到后台即关闭。</span><button type="button" id="moreFull" hidden>进入全屏</button></dd>
      <dt>画质</dt><dd>原画使用完整模型、4K 光照与阴影贴图。若设备发热或转向卡顿，可降低渲染分辨率。<button id="qualityMode">切换到流畅模式</button></dd>
      <dt>取景</dt><dd>双指在画面上捏合或张开可缩放，双击建筑或天空回正视线。点右上角的相机拍照。</dd>
      <dt>寻路</dt><dd>轻点地面自动走过去，点“停止”取消。打开校园地图，点选地图或列表里的地点，可步行前往或直接到达。</dd>
@@ -95,5 +99,5 @@
 
  <audio id="voice" preload="auto"></audio>
 </main>
-<script type="module" src="./stage.js"></script>
+<script type="module" src="./stage.js?v=102"></script>
 </body></html>

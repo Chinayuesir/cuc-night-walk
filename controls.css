@@ -1,0 +1,76 @@
+/* Keep the native capsule outside all controls during in-page rotation. */
+html.turned,html.turned body{width:100%;height:100%;overflow:hidden}
+html.turned #room{position:absolute;top:0;left:0;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+html.turned.reverse #room{transform:rotate(-90deg) translateX(-100%)}
+html.turned #room{
+ --top:var(--phys-r);--bottom:var(--phys-l);--left:var(--phys-t);--right:var(--phys-b);
+ --edge:max(var(--left),var(--right))
+}
+html.turned.reverse #room{
+ --top:var(--phys-l);--bottom:var(--phys-r);--left:var(--phys-b);--right:var(--phys-t)
+}
+html.turned #room header,html.turned #controls{left:var(--left);right:var(--right)}
+html.turned #room header{top:var(--top)}
+html.turned #cinema{padding-left:var(--left);padding-right:var(--right)}
+html.turned #room .modal{padding:var(--top) var(--right) var(--bottom) var(--left)}
+html.turned #cleanBack{right:var(--right)}
+#room #rotate{display:none;color:var(--gold);font-size:13px;letter-spacing:.02em;font-weight:500}
+#room.touchMode #rotate,#room.compact #rotate,.turned #room #rotate{display:flex}
+#room.touchMode .tools,#room.compact .tools{gap:0}
+#room[data-shape=tall].compact header{grid-template-columns:minmax(0,1fr) auto}
+#room[data-shape=tall].compact .tools{margin:0 -3px 0 0}
+#room[data-shape=tall].narrow .brand small,#room[data-shape=tall].narrow h1 span:first-child{display:none}
+#room[data-shape=tall].narrow h1{font-size:17px;line-height:1.1;text-align:center;letter-spacing:.09em}
+#room[data-shape=tall].narrow h1 span:last-child{display:block;font-size:13px;letter-spacing:.24em;color:var(--gold);margin-top:3px}
+#room.short[data-shape=wide].smallWide .brand{display:none}
+#room.short[data-shape=wide] nav{min-width:0}
+#room.short[data-shape=wide].compact nav{overflow-x:auto;display:flex;justify-content:flex-start;scrollbar-width:none}
+#room.short[data-shape=wide].compact nav button{flex:0 0 auto;padding:0 5px}
+#room.short[data-shape=wide].compact #tips{display:none}
+#room.short[data-shape=wide].compact .bar,#room.short[data-shape=wide].compact .row{gap:3px}
+#room.short[data-shape=wide].compact .bar #back{padding:0 4px}
+#room.short[data-shape=wide].compact #location,#room.short[data-shape=wide].compact .total{display:none}
+#room.short[data-shape=wide].compact #cinema .row{margin-left:4px}
+#room #motion{color:var(--gold);min-height:44px;line-height:1.4;border-bottom:1px solid #f2cb9766}
+#motionStatus{display:block;margin-top:4px;font-size:13px;line-height:1.6;color:#bec9d4}
+#stick .meter{stroke:var(--gold);stroke-width:3;fill:none;stroke-linecap:round;transform-origin:50% 50%;transform:rotate(-90deg);stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--travel,0)*100);opacity:0}
+#stick.pushing .meter{opacity:1}
+#stick.pushing svg{opacity:1}
+#stick.pushing div{background:#ffe1b6}
+#stick.pushing svg path{opacity:.7}
+:root{
+ --phys-t:max(10px,env(safe-area-inset-top,0px));--phys-b:max(10px,env(safe-area-inset-bottom,0px));
+ --phys-l:max(10px,env(safe-area-inset-left,0px));--phys-r:max(10px,env(safe-area-inset-right,0px))
+}
+:root.miniHost{
+ --phys-t:var(--host-top,calc(54px + max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))));
+ --phys-b:var(--host-bottom,max(12px,env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)));
+ --phys-l:var(--host-left,max(14px,env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px)));
+ --phys-r:var(--host-right,max(14px,env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px)))
+}
+#room.touchMode.compact #expand{display:none}
+#room.touchMode[data-shape=wide].smallWide #expand{display:none}
+#room.touchMode[data-shape=wide] .tools{margin-right:0}
+#room.touchMode[data-shape=wide] nav{min-width:0;overflow-x:auto;scrollbar-width:none;display:flex;gap:0;justify-content:space-between}
+#room.touchMode[data-shape=wide] nav button{min-width:44px;width:auto;flex:1 0 auto;padding:0 3px}
+#room.touchMode[data-shape=wide] nav::-webkit-scrollbar{display:none}
+#room.short[data-shape=wide] .panel{max-height:100%}
+#room[data-shape=wide].short #manual article{max-height:100%}
+#room[data-shape=wide].short #manual .manualText{min-height:0}
+#room.touchMode[data-shape=tall].compact .tools button{width:44px;min-width:44px}
+#room[data-shape=tall].compact .brand{overflow:hidden}
+#room[data-shape=tall].compact #tips{letter-spacing:0;font-size:12px;line-height:1.4}
+#room[data-shape=tall].compact #tips .touch{white-space:normal}
+#room[data-shape=wide].short #notice{max-width:50%}
+#room[data-shape=wide].compact .modeKeys button{padding:0 4px}
+#room[data-shape=wide].compact .modeKeys svg{display:none}
+#room[data-shape=wide].compact #now{display:none}
+.turned #places,.turned #manual .manualText,.turned #room nav,.turned .postBody{touch-action:auto}
+.turned #track{touch-action:none}
+.turned #track input{pointer-events:none}
+#room[data-shape=wide].compact.touchMode nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+#room[data-shape=wide].compact.touchMode nav button{min-width:0;padding:0;font-size:12px;letter-spacing:0}
+#room[data-shape=wide].compact.touchMode .tools button{width:40px}
+#room.short[data-shape=wide] .row{gap:10px}
+#room.short[data-shape=wide].compact .row{gap:8px}
+#moreFull{color:var(--gold);min-height:44px;border-bottom:1px solid #efc88777}

@@ -1,10 +1,11 @@
+import {bindSeek,setupScreen,axes,point,stickInput,restStick} from './controls.js'
 import {readParts,updateLoad} from './transfer.js'
 import {installShare} from './share.js'
 import {create} from './world.js'
 import {makeSound} from './sound.js'
 import {navigatorFor} from './navigation.js'
-import {atlas} from './map.js'
-import {walker,cap,dist,lengthOf} from './walk.js'
+import {atlas} from './map.js?v=102'
+import {walker,cap,dist,lengthOf} from './walk.js?v=102'
 import {Vector3} from './lib/three.module.js'
 const $=q=>document.querySelector(q),el=n=>document.getElementById(n)
 const canvas=el('view'),voice=el('voice'),slider=$('input'),status=el('wait'),room=el('room')
@@ -64,7 +65,7 @@ async function main(){
    w.resize(Math.max(1,Math.round(x*scale)),Math.max(1,Math.round(y*scale)))
    if(dialog==='sheet')chart.draw(p,choice,route)
  }
- const watcher=new ResizeObserver(size);watcher.observe(canvas);watcher.observe(el('plan'))
+ if(typeof ResizeObserver==='function'){const watcher=new ResizeObserver(size);watcher.observe(canvas);watcher.observe(el('plan'))}
  function pause(){voice.pause();icon()}
  function icon(){
    el('play').setAttribute('aria-label',voice.paused?'播放':'暂停')
@@ -169,6 +170,7 @@ async function main(){
     clear();pause();el(dialog).hidden=false
     for(const elem of [$('header'),$('#controls'),$('#cinema'),canvas])elem.inert=true
     $('#'+key+' [data-close]').focus()
+    if(key==='manual')$('#manual .manualText').scrollTop=0
     if(key==='sheet')choose(walk.target||walk.anchors[walk.nearest()[0]])
  }
  async function choose(a){
@@ -230,7 +232,7 @@ async function main(){
  el('cc').onclick=()=>{cc=!cc;pressed('cc',cc);el('caption').hidden=!cc;room.classList.toggle('with-cc',cc)}
  el('expand').onclick=async()=>{
    if(document.fullscreenElement)await document.exitFullscreen()
-   else if(room.requestFullscreen)await room.requestFullscreen().catch(()=>notice('当前浏览器不支持全屏'))
+   else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen().catch(()=>notice('当前浏览器不支持全屏'))
    else notice('当前浏览器不支持全屏')
  }
  el('photo').onclick=()=>{
@@ -243,9 +245,19 @@ async function main(){
    },'image/png')
    el('flash').animate([{opacity:.37},{opacity:0}],{duration:230});notice('已拍摄校园照片')
  }
+ const full=el('moreFull')
+ function fullState(){
+   full.hidden=!(document.fullscreenEnabled&&document.documentElement.requestFullscreen)
+   full.textContent=document.fullscreenElement?'退出全屏':'进入全屏'
+   el('expand').setAttribute('aria-label',full.textContent)
+ }
+ document.addEventListener('fullscreenchange',fullState)
+ full.onclick=el('expand').onclick
+ fullState()
  slider.onpointerdown=()=>{seeking=true;prior=!voice.paused;pause()}
  const release=()=>{if(!seeking)return;seeking=false;if(prior&&playTime<47.98)toggle()}
  slider.oninput=()=>jump(+slider.value);slider.onpointerup=slider.onpointercancel=slider.onlostpointercapture=release
+ const resetSeek=bindSeek(slider,()=>{seeking=true;prior=!voice.paused;pause()},value=>{slider.value=value;jump(value)},release)
  const fingers=new Map()
  const apart=()=>{const [a,b]=[...fingers.values()];return Math.hypot(b.x-a.x,b.y-a.y)}
  function zoom(f){if(isWalk)p.fov=cap(p.fov*f,32,77);else{pause();orbit.zoom=cap((orbit.zoom||1)*f,orbit.map?.21:.48,orbit.map?1.46:1.48)}}
@@ -282,7 +294,7 @@ async function main(){
  document.addEventListener('mousemove',e=>{
    if(locked()&&isWalk&&!dialog){
      const f=p.fov*.00255/54
-     walk.face(e.movementX*f,-e.movementY*f)
+     const [x,y]=axes(e.movementX,e.movementY);walk.face(x*f,-y*f)
    }
  })
  canvas.onpointerdown=e=>{
@@ -299,7 +311,8 @@ async function main(){
    if(len){zoom(len/Math.max(1,apart()));return}
    if(d<4&&!dragged)return
    dragged=true
-   const dx=(x-old.x)/canvas.clientWidth,dy=(y-old.y)/canvas.clientHeight
+   const [moveX,moveY]=axes(x-old.x,y-old.y)
+   const dx=moveX/canvas.clientWidth,dy=moveY/canvas.clientHeight
    if(isWalk){
       const sensitivity=cap(canvas.clientWidth/canvas.clientHeight*1.61,e.pointerType==="touch"?1.87:.55,2.72)*p.fov/54
       walk.face(-dx*sensitivity,dy*1.37*p.fov/54)
@@ -307,7 +320,7 @@ async function main(){
  }
  canvas.onpointerup=e=>{
    if(isWalk&&finger===null&&!dialog&&e.button===0&&(locked()||fingers.has(e.pointerId)&&!dragged&&fingers.size===1)){
-      const rect=canvas.getBoundingClientRect(),hit=locked()?w.pick(.5,.5):w.pick((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height)
+      const hit=locked()?w.pick(.5,.5):w.pick(...point(canvas,e))
       const to=hit&&hit.up>.62?grid.nearby(hit.x,hit.y,.65):null
       if(to&&Math.abs(hit.z-to.z)<.31)walk.go(to)
       else notice('请轻点地面，或在地图上选点')
@@ -322,8 +335,7 @@ async function main(){
  let finger=null
  function steer(e){
     if(e.pointerId!==finger)return
-    const r=pad.getBoundingClientRect(),a=(e.clientX-r.left-r.width*.5)/(.32*r.width),b=(e.clientY-r.top-r.height*.5)/(.32*r.height),d=Math.max(1,Math.hypot(a,b))
-    walk.stick.x=a/d;walk.stick.y=-b/d;nub.style.transform='translate('+(a/d*72)+'%,'+(b/d*72)+'%)'
+    stickInput(e,pad,nub,walk.stick)
  }
  pad.onpointerdown=e=>{
     if(!isWalk||dialog||finger!==null||e.button!==0)return
@@ -331,18 +343,14 @@ async function main(){
     finger=e.pointerId;pad.setPointerCapture(finger);steer(e)
  }
  pad.onpointermove=steer
- function center(){finger=null;nub.style.transform='';walk.stick.x=walk.stick.y=0}
+ function center(){finger=null;restStick(pad,nub,walk.stick)}
  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===finger)center()}
  function clear(){
     if(finger!==null&&pad.hasPointerCapture(finger))pad.releasePointerCapture(finger)
     for(const key of fingers.keys())if(canvas.hasPointerCapture(key))canvas.releasePointerCapture(key)
     center();walk.clear();fingers.clear();dragged=false
  }
- const portrait=matchMedia('(orientation: portrait)')
- function turnScreen(){clear();stamp=0;requestAnimationFrame(size)}
- portrait.addEventListener?.('change',turnScreen)
- screen.orientation?.addEventListener?.('change',turnScreen)
- window.addEventListener('orientationchange',turnScreen)
+ setupScreen(()=>{clear();stamp=0;resetSeek();if(seeking)release()},size)
  window.addEventListener('pagehide',clear)
 
  window.addEventListener('blur',()=>{releaseLook();clear()})
