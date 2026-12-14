@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1119">
+<title>定福庄 · 入夜 ｜ 中传校园自由行走</title>
+<link rel="stylesheet" href="./screen.css">
+<link rel="stylesheet" href="./share.css">
+<meta name="description" content="在雨后的中国传媒大学定福庄校园散步。用摇杆自由行走，沿地图寻路，或听一段 48 秒的校园导览。非官方三维外景重建。">
+<meta property="og:title" content="定福庄 · 入夜｜中传校园漫游">
+<meta property="og:type" content="website">
+<meta property="og:description" content="从南广场走到钢琴湖，看看雨后亮起的灯。">
+<meta property="og:image" content="https://chinayuesir.github.io/cuc-night-walk/media/cover.jpg">
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="media/cover.jpg">
+</head>
+<body><main id="room" class="walk">
+ <figure>
+  <canvas id="view" tabindex="0" width="1280" height="720" aria-label="三维校园。用左下摇杆或 WASD 移动，拖动画面转向，轻点地面步行。"></canvas>
+  <div id="ping" hidden></div><i id="aim"></i>
+  <div id="flash"></div>
+ </figure>
+ <div id="shade"></div>
+ <header>
+   <div class="brand"><small>中国传媒大学　 /　 CUC</small><h1>定福庄<span> · </span><span>入夜</span></h1></div>
+   <nav aria-label="选择地点"></nav>
+   <div class="tools">
+    <button id="audio" title="声音" aria-label="静音" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg></button>
+    <button id="photo" title="保存无界面照片（P）" aria-label="拍照"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+    <button id="share" aria-label="分享校园漫游" title="分享校园漫游" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-3"/></svg></button>
+    <button id="help" aria-label="操作说明" title="操作说明（?）" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .48-1 .85-1 2M12 17h.01"/></svg></button>
+    <button id="expand" title="切换全屏（F）" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+   </div>
+ </header>
+ <div class="walkOnly" id="controls">
+  <div id="stick" class="walkOnly" role="group" aria-label="行走摇杆，按住向要走的方向拖动，松开停止">
+   <svg viewBox="0 0 100 100" aria-hidden="true"><path d="m44 15 6-5 6 5M85 44l5 6-5 6M56 85l-6 5-6-5M15 56l-5-6 5-6"/></svg>
+   <div>行走</div>
+  </div>
+  <button id="radar" aria-label="打开校园地图"><canvas width="288" height="288" id="mini"></canvas><span>北</span></button>
+  <div class="place"><small id="zone">自由行走</small><h2 id="spot">南广场</h2></div>
+  <div id="tips"><span class="desktop"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 行走　 拖动转向　 轻点地面前往</span><span class="touch">左手推杆行走，右手滑动转向</span></div>
+  <div id="routing" hidden><i></i><span id="remain"></span><button id="stop" title="停止行走（空格）">停止</button></div>
+  <div class="modeKeys">
+    <button id="atlas" title="校园地图（M）"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>校园地图</button>
+    <button id="guide"><svg viewBox="0 0 24 24"><path d="m6 4 14 8-14 8z"/></svg>有声导览</button>
+  </div>
+ </div>
+ <button id="cleanBack" hidden>显示操作</button>
+ <section id="cinema">
+  <div id="caption" hidden></div>
+  <div class="bar">
+   <button id="play" title="播放或暂停（空格）" aria-label="播放"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg></button>
+   <small id="now">00:00</small>
+   <div id="track"><div id="rail"><div id="done"></div><div id="cuts"></div></div><input type="range" min="0" max="48" step=".01" value="0" aria-label="漫游进度"></div>
+   <small class="total">00:48</small>
+   <button id="cc" title="旁白字幕" aria-label="旁白字幕" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 12h2m3 0h3m3 0h3M5 15h6m3 0h5"/></svg></button>
+   <button id="back">返回步行</button>
+  </div>
+  <div class="row"><span id="location"></span><button id="reset">复位</button><button id="map">校园全景</button><button id="land">从这里走</button></div>
+ </section>
+ <div id="notice" role="status"></div>
+ <section class="modal" id="sheet" hidden aria-label="校园地图" role="dialog" aria-modal="true">
+   <div class="panel">
+    <div class="mapbox"><canvas id="plan" aria-label="轻点地图选择目的地"></canvas><a class="credits" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><div class="rose">↑<br>北</div></div>
+    <aside><div><small>CUC　 /　 定福庄</small><h2>校园地图</h2></div>
+    <div id="places" role="group" aria-label="选择地点，可上下滑动"></div>
+    <div id="selected"><span id="dest">选择目的地</span><small id="metres">轻点地图</small></div>
+    <div class="actions"><button id="fly">直接到达</button><button id="go">步行前往</button></div>
+    </aside>
+    <button data-close class="close" aria-label="关闭地图">×</button>
+   </div>
+ </section>
+ <section class="modal" id="manual" hidden role="dialog" aria-label="游览说明" aria-modal="true">
+   <article>
+    <button data-close class="close" aria-label="关闭说明">×</button>
+    <small>中国传媒大学　 /　 CUC</small><h2>在校园里走一走</h2>
+    <div class="manualText" tabindex="0" aria-label="游览说明正文">
+     <dl>
+     <dt>行走</dt><dd>左手按住左下摇杆，往想走的方向推。右手同时滑动画面，就能边走边转向。松开摇杆停下。</dd>
+     <dt>画质</dt><dd>原画使用完整模型、4K 光照与阴影贴图。若设备发热或转向卡顿，可降低渲染分辨率。<button id="qualityMode">切换到流畅模式</button></dd>
+     <dt>取景</dt><dd>双指在画面上捏合或张开可缩放，双击建筑或天空回正视线。点右上角的相机拍照。</dd>
+     <dt>寻路</dt><dd>轻点地面自动走过去，点“停止”取消。打开校园地图，点选地图或列表里的地点，可步行前往或直接到达。</dd>
+     <dt>分享</dt><dd>点右上角的分享按钮，可以保存无界面照片、发送当前视角，或输入朋友的漫游视角码。</dd>
+     
+     <dt>导览</dt><dd>有声导览全长 48 秒。拖动进度条可快进或回看，点字幕图标可显示旁白。点“从这里走”可在附近步行。</dd>
+     <dt>键鼠</dt><dd>WASD 或方向键行走，Shift 快走，空格停止。拖动或按 Q、E 转向，滚轮缩放。G 环视，Esc 释放鼠标或返回。M 地图，P 拍照，H 隐藏操作，F 全屏。</dd>
+     </dl>
+     <footer>非官方校园外景重建，部分建筑与景观为推定。<br>地图 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>　天空 <a href="https://polyhaven.com/a/kloppenheim_06_puresky" target="_blank" rel="noopener">Poly Haven</a></footer>
+    </div>
+   </article>
+ </section>
+ <div id="load" role="status"><div><small>中国传媒大学　 /　 CUC</small><h1>定福庄 · 入夜</h1><div id="meter"><i></i></div><span id="wait">正在载入高清校园</span>
+ <p id="guideHint">首次打开约需下载 128 MB，建议使用无线网络</p>
+ <button id="retry" hidden>重新载入</button></div></div>
+
+ <audio id="voice" preload="auto"></audio>
+</main>
+<script type="module" src="./stage.js"></script>
+</body></html>

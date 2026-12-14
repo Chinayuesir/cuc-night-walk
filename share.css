@@ -1,0 +1,105 @@
+#sharePanel{
+ --pt:max(10px,env(safe-area-inset-top));--pb:max(10px,env(safe-area-inset-bottom));
+ --available:calc(100dvh - var(--pt) - var(--pb) - 2px);
+ padding:var(--pt) max(10px,env(safe-area-inset-right)) var(--pb) max(10px,env(safe-area-inset-left));
+ grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)
+}
+/* The close button and photo stay still while the controls scroll. */
+#sharePanel article{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+ width:min(100%,418px);max-height:100%;min-height:0;overflow:hidden
+}
+#sharePanel .close{z-index:1;color:#fff;background:#081222bd;border:1px solid #fff4;border-radius:50%}
+#sharePanel .postcard{height:clamp(114px,31dvh,284px);background:#0b131f;overflow:hidden}
+#postPhoto{display:block;width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#sharePanel .postBody{
+ min-width:0;min-height:0;padding:16px 20px 12px;overflow-y:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;scroll-padding-block:10px
+}
+#sharePanel h2{font-size:24px;line-height:1.4;letter-spacing:.08em;margin:0}
+#sharePanel p{font-size:13px;line-height:1.55;color:#c0c9d4;margin:0;white-space:normal;text-wrap:pretty}
+#sharePanel .postLine,#sendView{display:flex;align-items:center;gap:9px}
+#sendView{margin:12px 0;gap:14px}
+#sendView>div{flex:1;min-width:0}
+#postQR{flex:none;width:111px;height:111px;image-rendering:pixelated;border-radius:3px}
+#sharePanel .postLine button{flex:1;border:1px solid #8594a577;border-radius:4px;min-height:44px;letter-spacing:.02em;font-size:14px}
+#sharePanel .postLine button:first-of-type{color:var(--gold);background:#f2cb970c;border-color:#f2cb9788}
+#sendView .postLine{margin-top:8px}
+#sendView .postLine:has(>button[hidden]+button[hidden]){display:none}
+#viewDetails{margin-top:8px}
+#viewDetails summary{line-height:44px;cursor:pointer;color:#c5ced9;font-size:14px;-webkit-tap-highlight-color:transparent}
+#sharePanel input{
+ position:static;display:block;min-width:0;flex:1 1 0%;width:100%;height:44px;opacity:1;touch-action:auto;cursor:text;
+ color:#eef3f7;background:#0a131f;border:1px solid #59718a7a;border-radius:3px;padding:0 8px;
+ font:16px/1.3 ui-monospace,monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default
+}
+#sharePanel input::placeholder{font:13px/1.4 -apple-system,"PingFang SC",sans-serif;color:#9daab9}
+#sharePanel input:focus{border-color:var(--gold);outline-offset:0}
+#sharePanel #linkText{margin-bottom:10px}
+#sharePanel details .postLine{margin:0 0 8px}
+#sharePanel details .postLine button{flex:0 0 62px}
+#sharePanel #shareResult{color:var(--gold)}
+
+@media(orientation:portrait){
+ /* Use the spare height on tall screens. Only the walking preview gets a small vertical trim. */
+ #sharePanel .postcard{height:clamp(132px,calc(var(--available) - 328px),424px)}
+ #sharePanel:has(details[open]) .postcard{height:clamp(112px,calc(var(--available) - 438px),356px)}
+ #sharePanel:has(details[open]):has(#postQR[hidden]) .postcard{height:clamp(112px,calc(var(--available) - 364px),400px)}
+ #room.walk #postPhoto{height:118%;transform:translateY(-7.627%)}
+ #room:not(.walk) #sharePanel .postcard{height:min(45dvh,56vw,234px)}
+}
+@media(max-width:385px){
+ #sharePanel .postBody{padding:12px}
+ #postQR{width:92px;height:92px}
+ #sendView{gap:9px}
+ #sharePanel .postLine button{font-size:13px}
+ #sharePanel .postLine{gap:7px}
+ #sharePanel details .postLine button{flex-basis:52px}
+ #sharePanel details input{padding-inline:5px;letter-spacing:-.035em}
+ #sharePanel h2{font-size:22px}
+}
+@media(max-width:314px){
+ #sharePanel .postBody{padding-inline:8px}
+ #sharePanel details .postLine button{flex-basis:45px}
+ #sharePanel details input{letter-spacing:-.075em}
+ #postQR{width:80px;height:80px}
+ #sendView{gap:7px}
+ #sharePanel .postLine button{letter-spacing:0}
+}
+@media(orientation:landscape) and (min-width:450px) and (max-height:540px){
+ #sharePanel article{width:min(100%,782px);grid-template-columns:minmax(0,1fr) minmax(292px,49%);grid-template-rows:minmax(0,1fr);height:100%}
+ #sharePanel .postcard{height:100%;min-height:0}
+ #sharePanel .postBody{padding:12px}
+ #sharePanel h2{font-size:20px}
+ #sharePanel .close{left:6px;right:auto}
+ #postQR{width:94px;height:94px}
+ #sendView{margin:7px 0;gap:9px}
+ #sharePanel details .postLine button{flex-basis:50px}
+ #sharePanel details input{padding-inline:5px;letter-spacing:-.045em}
+}
+/* On a short split screen, use the empty space above the photo for the place name. */
+@media(orientation:landscape) and (min-width:450px) and (max-height:405px){
+ #sharePanel:has(details[open]) .postBody{padding-block:6px}
+ #sharePanel:has(details[open]) .postBody>small{display:none}
+ #sharePanel:has(details[open]) h2{position:absolute;left:57px;top:6px;font-size:clamp(13px,2.85vw,18px);line-height:44px;letter-spacing:.03em;text-shadow:0 1px 5px #050910}
+ #sharePanel:has(details[open]) #sendView{margin:0 0 5px}
+ #sharePanel:has(details[open]) #viewDetails{margin:0}
+ #sharePanel:has(details[open]) #postQR{width:91px;height:91px}
+ #sharePanel:has(details[open]) details .postLine{margin-bottom:5px}
+}
+/* When the onscreen keyboard shrinks the viewport, reserve the visible area for code entry. */
+@media(max-height:465px) and (max-width:449px),(max-height:265px){
+ #sharePanel:has(details[open]) article{
+  width:min(100%,442px);height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)
+ }
+ #sharePanel:has(details[open]) .postcard,
+ #sharePanel:has(details[open]) .postBody>:not(details,#shareResult){display:none}
+ #sharePanel:has(details[open]) .close{left:auto;right:4px;top:2px}
+ #sharePanel:has(details[open]) .postBody{padding-block:2px 5px}
+ #sharePanel details{margin:0}
+ #sharePanel details summary{padding-right:48px}
+}
+@media(max-height:265px) and (min-width:390px){
+ #sharePanel:has(details[open]) .postBody{padding-right:60px}
+ #sharePanel details summary{padding-right:0}
+}
