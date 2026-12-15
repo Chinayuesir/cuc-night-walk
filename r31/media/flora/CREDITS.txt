@@ -1,0 +1,6 @@
+Bark Brown 01 • 2K diffuse, OpenGL normal and ARM from Poly Haven
+https://polyhaven.com/a/bark_brown_01
+https://polyhaven.com/license
+CC0 1.0. Original files, verified against https://api.polyhaven.com/files/bark_brown_01
+
+shoots.png is a procedurally drawn mask atlas. Rebuild using tools/flora/generate.cjs.
